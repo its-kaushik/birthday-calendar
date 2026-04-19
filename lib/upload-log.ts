@@ -47,7 +47,7 @@ export async function archiveOriginalUpload(
 
   if (storageBackend() === "blob") {
     const result = await put(archiveKey, buffer, {
-      access: "public",
+      access: "private",
       addRandomSuffix: false,
       allowOverwrite: false,
       contentType:

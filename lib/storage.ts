@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { head, list, put } from "@vercel/blob";
+import { get, put } from "@vercel/blob";
 
 export interface Storage {
   readJson<T>(key: string): Promise<T | null>;
@@ -33,20 +33,17 @@ class LocalStorage implements Storage {
 
 class BlobStorage implements Storage {
   async readJson<T>(key: string): Promise<T | null> {
-    const { blobs } = await list({ prefix: key, limit: 1 });
-    const match = blobs.find((b) => b.pathname === key);
-    if (!match) return null;
-    const res = await fetch(match.url, { cache: "no-store" });
-    if (!res.ok) {
-      if (res.status === 404) return null;
-      throw new Error(`Blob fetch failed: ${res.status}`);
-    }
-    return (await res.json()) as T;
+    const result = await get(key, {
+      access: "private",
+      useCache: false,
+    });
+    if (!result || result.statusCode !== 200) return null;
+    return (await new Response(result.stream).json()) as T;
   }
 
   async writeJson<T>(key: string, value: T): Promise<void> {
     await put(key, JSON.stringify(value), {
-      access: "public",
+      access: "private",
       addRandomSuffix: false,
       allowOverwrite: true,
       contentType: "application/json",
@@ -79,5 +76,3 @@ export function storageBackend(): "blob" | "local" {
   return process.env.BLOB_READ_WRITE_TOKEN ? "blob" : "local";
 }
 
-// Re-exported so callers don't need to import @vercel/blob directly.
-export { head };

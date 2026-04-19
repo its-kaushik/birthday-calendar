@@ -77,7 +77,7 @@ Both integrations have a free tier that's plenty for this app's scale (≤ 1,000
 
 - **Uploads are capped at 4 MB** — safe under Vercel's function body limit. Expected file size for 1,000 employees is well under 100 KB.
 - **The upload log** (`uploads/log.json`) is capped at the 100 most recent uploads. Older archived `.xlsx` files remain in Blob until manually cleaned.
-- **Data privacy** — `robots: noindex, nofollow` is set on every page. Vercel Blob URLs use a random store-UUID subdomain; internally-circulated only. If this isn't strong enough for your threat model, swap `lib/storage.ts` to use Vercel KV / Upstash Redis for `employees.json` (it's already set up for the rate limiter).
+- **Data privacy** — `robots: noindex, nofollow` is set on every page. The Blob store is created in **private** mode, so the underlying blob URLs require the `BLOB_READ_WRITE_TOKEN` to read and are not publicly accessible.
 
 ---
 
