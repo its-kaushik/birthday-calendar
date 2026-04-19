@@ -101,17 +101,21 @@ export function UploadForm() {
 
   const hasFile = file != null;
   const hasPreview = preview != null;
+  const primaryBtn =
+    "inline-flex items-center justify-center rounded-xl bg-stone-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-stone-800 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2";
+  const secondaryBtn =
+    "inline-flex items-center justify-center rounded-xl border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 shadow-sm transition-colors hover:border-stone-300 hover:text-stone-900 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <form
         onSubmit={onPreview}
-        className="space-y-4 rounded-md border border-zinc-200 bg-white p-4"
+        className="space-y-5 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
       >
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <label
             htmlFor="file"
-            className="block text-sm font-medium text-zinc-800"
+            className="block text-sm font-medium text-stone-800"
           >
             Excel file (.xlsx)
           </label>
@@ -129,66 +133,50 @@ export function UploadForm() {
               setError(null);
               setSuccessMessage(null);
             }}
-            className="block w-full text-sm text-zinc-700 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-900 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-zinc-800"
+            className="block w-full text-sm text-stone-700 file:mr-3 file:rounded-full file:border-0 file:bg-stone-900 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-stone-800"
           />
+          {file ? (
+            <p className="text-xs text-stone-500">
+              Selected: <span className="font-medium">{file.name}</span> ·{" "}
+              {(file.size / 1024).toFixed(1)} KB
+            </p>
+          ) : null}
         </div>
 
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-zinc-800">Mode</legend>
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="radio"
-              name="mode"
-              value="replace"
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-medium text-stone-800">Mode</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <ModeOption
+              label="Replace"
+              description="Discard existing list and use this file."
               checked={mode === "replace"}
+              disabled={hasPreview || submitting || confirming}
               onChange={() => setMode("replace")}
-              disabled={hasPreview || submitting || confirming}
-              className="mt-0.5"
             />
-            <span>
-              <span className="font-medium">Replace</span>
-              <span className="text-zinc-600">
-                {" "}
-                — discard all existing employees and use this file as the full
-                list.
-              </span>
-            </span>
-          </label>
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="radio"
-              name="mode"
-              value="merge"
+            <ModeOption
+              label="Merge"
+              description="Add new rows; update matches by Employee ID."
               checked={mode === "merge"}
-              onChange={() => setMode("merge")}
               disabled={hasPreview || submitting || confirming}
-              className="mt-0.5"
+              onChange={() => setMode("merge")}
             />
-            <span>
-              <span className="font-medium">Merge</span>
-              <span className="text-zinc-600">
-                {" "}
-                — add new rows and update existing rows matched by Employee
-                ID. Others are untouched.
-              </span>
-            </span>
-          </label>
+          </div>
         </fieldset>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 pt-1">
           <button
             type="submit"
             disabled={!hasFile || submitting || confirming || hasPreview}
-            className="rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className={primaryBtn}
           >
             {submitting ? "Previewing…" : "Preview"}
           </button>
           {hasPreview ? (
             <button
               type="button"
-              onClick={onCancel}
+              onClick={() => reset()}
               disabled={confirming}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+              className={secondaryBtn}
             >
               Start over
             </button>
@@ -197,46 +185,53 @@ export function UploadForm() {
       </form>
 
       {error ? (
-        <div
-          role="alert"
-          className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-        </div>
+        <Banner tone="error">{error}</Banner>
       ) : null}
 
       {successMessage ? (
-        <div className="rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-800">
-          {successMessage}
-        </div>
+        <Banner tone="success">{successMessage}</Banner>
       ) : null}
 
       {preview ? (
-        <div className="space-y-4 rounded-md border border-zinc-200 bg-white p-4">
-          <div>
-            <h2 className="text-lg font-semibold">Preview</h2>
-            <p className="text-sm text-zinc-600">
-              {preview.accepted} row{preview.accepted === 1 ? "" : "s"}{" "}
-              will be imported{" "}
-              {mode === "replace"
-                ? "(replacing the current list)"
-                : "(merging with the current list)"}
-              .{" "}
-              {preview.rejected > 0
-                ? `${preview.rejected} row${preview.rejected === 1 ? "" : "s"} will be skipped.`
-                : "No rows will be skipped."}
-            </p>
+        <div className="space-y-5 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-stone-900">
+              Preview
+            </h2>
+            <div className="flex gap-2">
+              <Pill tone="positive">
+                {preview.accepted} to import
+              </Pill>
+              {preview.rejected > 0 ? (
+                <Pill tone="negative">
+                  {preview.rejected} skipped
+                </Pill>
+              ) : (
+                <Pill tone="neutral">0 skipped</Pill>
+              )}
+            </div>
           </div>
 
+          <p className="text-sm text-stone-600">
+            {preview.accepted === 0
+              ? "No valid rows found."
+              : mode === "replace"
+                ? `The current list will be fully replaced.`
+                : `Rows will be added or updated by Employee ID.`}
+          </p>
+
           {preview.rejected > 0 ? (
-            <details className="rounded-md border border-red-200 bg-red-50 p-3 text-sm">
-              <summary className="cursor-pointer font-medium text-red-800">
+            <details className="rounded-xl bg-rose-50 p-4 text-sm ring-1 ring-rose-100">
+              <summary className="cursor-pointer font-medium text-rose-900">
                 Skipped rows ({preview.rejected})
               </summary>
-              <ul className="mt-2 space-y-1 text-red-800">
+              <ul className="mt-3 space-y-1.5 text-rose-800">
                 {preview.rejectedDetails.map((r) => (
-                  <li key={r.row}>
-                    Row {r.row}: {r.reason}
+                  <li key={r.row} className="flex gap-2">
+                    <span className="rounded-md bg-rose-100 px-1.5 text-xs font-semibold text-rose-700">
+                      row {r.row}
+                    </span>
+                    <span>{r.reason}</span>
                   </li>
                 ))}
               </ul>
@@ -244,49 +239,53 @@ export function UploadForm() {
           ) : null}
 
           {preview.acceptedSample.length > 0 ? (
-            <div>
-              <div className="mb-2 text-sm font-medium text-zinc-800">
+            <div className="space-y-2">
+              <div className="text-sm font-medium text-stone-800">
                 First {preview.acceptedSample.length} accepted row
                 {preview.acceptedSample.length === 1 ? "" : "s"}
               </div>
-              <div className="overflow-hidden rounded-md border border-zinc-200">
+              <div className="overflow-hidden rounded-xl ring-1 ring-stone-200">
                 <div className="overflow-x-auto">
-                <table className="w-full min-w-[560px] text-sm">
-                  <thead className="bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-500">
-                    <tr>
-                      <th className="px-3 py-2 font-medium">ID</th>
-                      <th className="px-3 py-2 font-medium">Name</th>
-                      <th className="px-3 py-2 font-medium">Email</th>
-                      <th className="px-3 py-2 font-medium">Birthday</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-200">
-                    {preview.acceptedSample.map((e) => (
-                      <tr key={e.employeeId}>
-                        <td className="px-3 py-2 font-mono text-xs">
-                          {e.employeeId}
-                        </td>
-                        <td className="px-3 py-2">{e.name}</td>
-                        <td className="px-3 py-2 text-zinc-600">{e.email}</td>
-                        <td className="px-3 py-2 text-zinc-600">
-                          {String(e.birthMonth).padStart(2, "0")}/
-                          {String(e.birthDay).padStart(2, "0")}
-                        </td>
+                  <table className="w-full min-w-[560px] text-sm">
+                    <thead className="bg-stone-50 text-left text-[11px] uppercase tracking-[0.12em] text-stone-500">
+                      <tr>
+                        <th className="px-3 py-2 font-semibold">ID</th>
+                        <th className="px-3 py-2 font-semibold">Name</th>
+                        <th className="px-3 py-2 font-semibold">Email</th>
+                        <th className="px-3 py-2 font-semibold">Birthday</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-stone-100">
+                      {preview.acceptedSample.map((e) => (
+                        <tr key={e.employeeId}>
+                          <td className="px-3 py-2 font-mono text-xs text-stone-600">
+                            {e.employeeId}
+                          </td>
+                          <td className="px-3 py-2 font-medium text-stone-900">
+                            {e.name}
+                          </td>
+                          <td className="px-3 py-2 text-stone-600">
+                            {e.email}
+                          </td>
+                          <td className="px-3 py-2 text-stone-600">
+                            {String(e.birthMonth).padStart(2, "0")}/
+                            {String(e.birthDay).padStart(2, "0")}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
           ) : null}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 pt-1">
             <button
               type="button"
               onClick={onConfirm}
               disabled={confirming || preview.accepted === 0}
-              className="rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-rose-200 transition-all hover:bg-rose-700 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2"
             >
               {confirming
                 ? "Applying…"
@@ -296,13 +295,94 @@ export function UploadForm() {
               type="button"
               onClick={onCancel}
               disabled={confirming}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+              className={secondaryBtn}
             >
               Cancel
             </button>
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function ModeOption({
+  label,
+  description,
+  checked,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  description: string;
+  checked: boolean;
+  disabled: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <label
+      className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${
+        checked
+          ? "border-rose-300 bg-rose-50/60 ring-1 ring-rose-200"
+          : "border-stone-200 bg-white hover:border-stone-300"
+      } ${disabled ? "pointer-events-none opacity-60" : ""}`}
+    >
+      <input
+        type="radio"
+        name="mode"
+        value={label.toLowerCase()}
+        checked={checked}
+        onChange={onChange}
+        disabled={disabled}
+        className="mt-1 accent-rose-600"
+      />
+      <span>
+        <span className="block font-medium text-stone-900">{label}</span>
+        <span className="block text-xs text-stone-500">{description}</span>
+      </span>
+    </label>
+  );
+}
+
+function Pill({
+  tone,
+  children,
+}: {
+  tone: "positive" | "negative" | "neutral";
+  children: React.ReactNode;
+}) {
+  const classes =
+    tone === "positive"
+      ? "bg-emerald-50 text-emerald-800 ring-emerald-200"
+      : tone === "negative"
+        ? "bg-rose-50 text-rose-800 ring-rose-200"
+        : "bg-stone-100 text-stone-700 ring-stone-200";
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${classes}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function Banner({
+  tone,
+  children,
+}: {
+  tone: "error" | "success";
+  children: React.ReactNode;
+}) {
+  const classes =
+    tone === "error"
+      ? "bg-rose-50 text-rose-800 ring-rose-200"
+      : "bg-emerald-50 text-emerald-800 ring-emerald-200";
+  return (
+    <div
+      role={tone === "error" ? "alert" : undefined}
+      className={`rounded-xl px-4 py-3 text-sm ring-1 ring-inset ${classes}`}
+    >
+      {children}
     </div>
   );
 }

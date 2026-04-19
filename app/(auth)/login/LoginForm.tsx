@@ -42,7 +42,10 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-1.5">
-        <label htmlFor="password" className="block text-sm font-medium">
+        <label
+          htmlFor="password"
+          className="block text-sm font-medium text-stone-800"
+        >
           Password
         </label>
         <input
@@ -54,18 +57,22 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
           autoFocus
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500"
+          className="block w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-900 shadow-sm transition-colors outline-none placeholder:text-stone-400 focus:border-rose-300 focus:ring-2 focus:ring-rose-300"
+          placeholder="••••••••"
         />
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p
+          role="alert"
+          className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-200"
+        >
           {error}
         </p>
       ) : null}
       <button
         type="submit"
         disabled={submitting || password.length === 0}
-        className="block w-full rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-stone-200 transition-all hover:bg-stone-800 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2"
       >
         {submitting ? "Signing in…" : "Sign in"}
       </button>

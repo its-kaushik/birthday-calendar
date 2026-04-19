@@ -70,47 +70,90 @@ export function Calendar({ employees, today }: Props) {
     setViewMonth(today.month);
   }
 
-  const navBtn =
-    "rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100";
+  const isViewingCurrentMonth =
+    viewYear === today.year && viewMonth === today.month;
+
+  const totalThisMonth = Array.from(countByDay.values()).reduce(
+    (sum, n) => sum + n,
+    0,
+  );
+
+  const iconBtn =
+    "inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-600 shadow-sm transition-colors hover:border-stone-300 hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400";
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">
-          {monthLabel(viewYear, viewMonth)}
-        </h1>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-rose-600">
+            Calendar
+          </p>
+          <h1 className="font-display text-4xl font-semibold tracking-tight text-stone-900 sm:text-5xl">
+            {monthLabel(viewYear, viewMonth)}
+          </h1>
+          <p className="mt-1 text-sm text-stone-500">
+            {totalThisMonth === 0
+              ? "No birthdays this month."
+              : `${totalThisMonth} ${totalThisMonth === 1 ? "birthday" : "birthdays"} this month.`}
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={prevMonth}
             aria-label="Previous month"
-            className={navBtn}
+            className={iconBtn}
           >
-            ‹
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4"
+            >
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
           </button>
-          <button type="button" onClick={goToday} className={navBtn}>
+          <button
+            type="button"
+            onClick={goToday}
+            disabled={isViewingCurrentMonth}
+            className="rounded-full border border-stone-200 bg-white px-4 py-1.5 text-sm font-medium text-stone-700 shadow-sm transition-colors hover:border-stone-300 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+          >
             Today
           </button>
           <button
             type="button"
             onClick={nextMonth}
             aria-label="Next month"
-            className={navBtn}
+            className={iconBtn}
           >
-            ›
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4"
+            >
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
           </button>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-md border border-zinc-200">
-        <div className="grid grid-cols-7 bg-zinc-50 text-center text-xs font-medium text-zinc-600">
+      <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white/80 shadow-sm backdrop-blur">
+        <div className="grid grid-cols-7 border-b border-stone-100 bg-stone-50/60 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
           {WEEKDAY_HEADERS.map((d) => (
-            <div key={d} className="py-2">
+            <div key={d} className="py-3">
               {d}
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-px bg-zinc-200">
+        <div className="grid grid-cols-7 gap-1 p-1 sm:gap-1.5 sm:p-2">
           {Array.from({ length: totalCells }).map((_, index) => {
             const dayNum = index - leadingBlanks + 1;
             const inMonth = dayNum >= 1 && dayNum <= monthDays;
@@ -126,29 +169,38 @@ export function Calendar({ employees, today }: Props) {
                 <div
                   key={`blank-${index}`}
                   aria-hidden
-                  className="min-h-24 bg-zinc-50"
+                  className="min-h-20 rounded-xl sm:min-h-24"
                 />
               );
             }
 
             const hasBirthdays = count > 0;
-            const commonCellClasses = "min-h-24 bg-white p-2 text-left";
-            const dayLabel = (
-              <div
-                className={`text-sm ${
-                  isToday
-                    ? "flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 font-semibold text-white"
-                    : "text-zinc-900"
-                }`}
+
+            const tileBase =
+              "group flex min-h-20 flex-col justify-between rounded-xl p-2 text-left transition sm:min-h-24 sm:p-3";
+            const tileStatic = hasBirthdays
+              ? "bg-gradient-to-br from-rose-50 to-amber-50 ring-1 ring-inset ring-rose-100"
+              : "bg-stone-50/40";
+            const tileInteractive = hasBirthdays
+              ? "hover:from-rose-100 hover:to-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              : "";
+
+            const dayNumberEl = isToday ? (
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-rose-500 text-sm font-semibold text-white shadow-sm">
+                {dayNum}
+              </span>
+            ) : (
+              <span
+                className={`text-sm ${hasBirthdays ? "font-semibold text-stone-900" : "text-stone-600"}`}
               >
                 {dayNum}
-              </div>
+              </span>
             );
 
             if (!hasBirthdays) {
               return (
-                <div key={dayNum} className={commonCellClasses}>
-                  {dayLabel}
+                <div key={dayNum} className={`${tileBase} ${tileStatic}`}>
+                  {dayNumberEl}
                 </div>
               );
             }
@@ -158,18 +210,31 @@ export function Calendar({ employees, today }: Props) {
                 key={dayNum}
                 type="button"
                 onClick={() => setSelectedDay(dayNum)}
-                className={`${commonCellClasses} cursor-pointer transition-colors hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400`}
+                className={`${tileBase} ${tileStatic} ${tileInteractive}`}
                 aria-label={`${monthLabel(viewYear, viewMonth)} ${dayNum}, ${count} ${
                   count === 1 ? "birthday" : "birthdays"
                 }`}
               >
-                {dayLabel}
-                <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-pink-100 px-2 py-0.5 text-xs font-medium text-pink-700">
-                  <span
-                    className="h-1.5 w-1.5 rounded-full bg-pink-500"
+                {dayNumberEl}
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-rose-700">
+                  <svg
                     aria-hidden
-                  />
-                  {count}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-3.5 w-3.5 text-rose-500"
+                  >
+                    <path d="M20 21v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7" />
+                    <path d="M4 16h16" />
+                    <path d="M9 12V8" />
+                    <path d="M15 12V8" />
+                    <circle cx="9" cy="6" r="1" fill="currentColor" />
+                    <circle cx="15" cy="6" r="1" fill="currentColor" />
+                  </svg>
+                  {count} {count === 1 ? "birthday" : "birthdays"}
                 </div>
               </button>
             );

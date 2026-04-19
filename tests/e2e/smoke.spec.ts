@@ -38,11 +38,15 @@ test("golden path: login, tabs, upload, confirm, sign out", async ({
 
   await page.getByRole("link", { name: "Today" }).click();
   await expect(page).toHaveURL(/\/today$/);
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(
+    page.getByText(/birthday today|celebrating today|quiet day/i).first(),
+  ).toBeVisible();
 
   await page.getByRole("link", { name: "Upcoming" }).click();
   await expect(page).toHaveURL(/\/upcoming$/);
-  await expect(page.getByRole("heading", { name: "Upcoming" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Next 7 days/i }),
+  ).toBeVisible();
 
   await page.getByRole("link", { name: "Admin", exact: true }).click();
   await expect(page).toHaveURL(/\/admin$/);
@@ -54,8 +58,8 @@ test("golden path: login, tabs, upload, confirm, sign out", async ({
   await page.getByRole("radio", { name: /Replace/ }).check();
 
   await page.getByRole("button", { name: "Preview" }).click();
-  await expect(page.getByText(/2 rows will be imported/)).toBeVisible();
-  await expect(page.getByText(/1 row will be skipped/)).toBeVisible();
+  await expect(page.getByText("2 to import")).toBeVisible();
+  await expect(page.getByText("1 skipped")).toBeVisible();
   await expect(page.getByText("Smoke User One")).toBeVisible();
 
   await page.getByRole("button", { name: /Confirm replace/ }).click();
